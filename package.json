@@ -1,0 +1,9 @@
+{
+  "name": "kairo-ai",
+  "version": "1.0.0",
+  "description": "Kairo \u2014 K-PhD AI Tutor & Study Studio (Vercel + Gemini API Starter Kit)",
+  "type": "module",
+  "dependencies": {
+    "@google/genai": "^1.0.0"
+  }
+}

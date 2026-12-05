@@ -1,0 +1,1641 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#060b16" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Kairo" />
+  <link rel="manifest" href="/manifest.json" />
+  <title>Kairo Mobile — Every breakthrough, guided.</title>
+  <style>
+    :root {
+      --bg: #060b16;
+      --surface-1: #0d1526;
+      --surface-2: #131f38;
+      --surface-3: #1a2947;
+      --border: #1e2d4a;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --gold: #d4af37;
+      --gold-hi: #f3d06b;
+      --gold-soft: rgba(212, 175, 55, 0.16);
+      --emerald: #10b981;
+      --emerald-soft: rgba(16, 185, 129, 0.16);
+      --sky: #38bdf8;
+      --red: #ef4444;
+      --radius: 16px;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      height: 100%;
+      width: 100%;
+      background: #02050c;
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Inter, sans-serif;
+      font-size: 14px;
+      line-height: 1.45;
+      overflow: hidden;
+    }
+
+    body.dyslexia {
+      font-family: Verdana, Arial, sans-serif;
+      letter-spacing: 0.05em;
+      word-spacing: 0.14em;
+      line-height: 1.75;
+    }
+
+    body.kid-mode { font-size: 16px; }
+    body.kid-mode .btn, body.kid-mode .pill { padding-top: 11px; padding-bottom: 11px; font-size: 14px; }
+
+    button, input, textarea, select { font-family: inherit; color: inherit; }
+    button { border: none; background: transparent; cursor: pointer; transition: transform 0.12s ease, opacity 0.15s ease; }
+    button:active { transform: scale(0.96); }
+
+    /* Phone Shell: Full-bleed 100dvh on mobile, 430px phone frame on desktop */
+    .phone-stage {
+      height: 100dvh;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at top, #0f1b33 0%, #02050c 70%);
+    }
+
+    .app-shell {
+      position: relative;
+      width: 100%;
+      height: 100dvh;
+      background: var(--bg);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    @media (min-width: 520px) {
+      .app-shell {
+        width: 430px;
+        height: min(880px, 94dvh);
+        border-radius: 38px;
+        border: 2px solid #243554;
+        box-shadow: 0 28px 80px rgba(0, 0, 0, 0.75), 0 0 0 8px #0a101f;
+      }
+    }
+
+    /* Sticky Top Bar */
+    .top-bar {
+      flex-shrink: 0;
+      padding: calc(10px + var(--safe-top)) 12px 10px;
+      background: rgba(13, 21, 38, 0.94);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      z-index: 20;
+    }
+
+    .brand-left { display: flex; align-items: center; gap: 7px; min-width: 0; }
+    .k-logo {
+      width: 32px; height: 32px; border-radius: 10px;
+      background: linear-gradient(145deg, #131f38, #060b16);
+      border: 1px solid rgba(212, 175, 55, 0.6);
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 2px 10px rgba(212, 175, 55, 0.25);
+      flex-shrink: 0;
+    }
+    .brand-name { font-weight: 900; font-size: 15px; letter-spacing: 0.02em; }
+    .grade-pill {
+      padding: 4px 8px; border-radius: 999px; font-size: 11px; font-weight: 800;
+      background: var(--surface-2); border: 1px solid var(--border); color: var(--gold-hi);
+      white-space: nowrap;
+    }
+
+    .top-right { display: flex; align-items: center; gap: 6px; }
+    .mode-toggle {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 5px 9px; border-radius: 999px; font-size: 11px; font-weight: 800;
+      background: var(--emerald-soft); color: var(--emerald);
+      border: 1px solid rgba(16, 185, 129, 0.45);
+      white-space: nowrap;
+    }
+    .mode-toggle.god {
+      background: var(--gold-soft); color: var(--gold-hi);
+      border-color: rgba(212, 175, 55, 0.55);
+    }
+
+    .api-dot-wrap {
+      display: flex; align-items: center; gap: 4px;
+      padding: 4px 7px; border-radius: 999px;
+      background: var(--surface-2); border: 1px solid var(--border);
+      font-size: 10px; font-weight: 700; color: var(--muted);
+    }
+    .api-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--gold); }
+    .api-dot.live { background: var(--emerald); box-shadow: 0 0 8px var(--emerald); }
+
+    /* Scrollable Content Area */
+    .main-scroll {
+      flex: 1;
+      overflow-y: auto;
+      overflow-x: hidden;
+      padding: 12px 12px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      scrollbar-width: none;
+    }
+    .main-scroll::-webkit-scrollbar { display: none; }
+
+    /* Bottom Dock */
+    .bottom-dock {
+      flex-shrink: 0;
+      background: rgba(13, 21, 38, 0.96);
+      backdrop-filter: blur(14px);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      padding: 6px 6px calc(6px + var(--safe-bottom));
+      z-index: 20;
+    }
+    .dock-btn {
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 2px; padding: 6px 2px; border-radius: 12px;
+      color: var(--muted); font-size: 10px; font-weight: 700;
+    }
+    .dock-btn .ico { font-size: 18px; line-height: 1.1; }
+    .dock-btn.active { color: var(--gold-hi); background: var(--gold-soft); }
+
+    /* Common UI Primitives */
+    .tab-pane { display: flex; flex-direction: column; gap: 12px; }
+    .hidden { display: none !important; }
+    .card {
+      background: var(--surface-1);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .between { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .stack { display: flex; flex-direction: column; gap: 8px; }
+    .muted { color: var(--muted); font-size: 12px; }
+    .badge {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 3px 8px; border-radius: 999px; font-size: 10px; font-weight: 800;
+      background: var(--gold-soft); color: var(--gold-hi);
+    }
+    .badge-em { background: var(--emerald-soft); color: var(--emerald); }
+
+    .btn {
+      padding: 9px 13px; border-radius: 12px; font-size: 12px; font-weight: 800;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    }
+    .btn-gold { background: linear-gradient(135deg, var(--gold), var(--gold-hi)); color: #060b16; }
+    .btn-em { background: var(--emerald); color: #060b16; }
+    .btn-sec { background: var(--surface-2); border: 1px solid var(--border); color: var(--text); }
+    .btn-danger { background: rgba(239, 68, 68, 0.16); border: 1px solid rgba(239, 68, 68, 0.45); color: #fca5a5; }
+
+    .input, .textarea {
+      width: 100%; background: var(--bg); border: 1px solid var(--border);
+      border-radius: 12px; padding: 10px 12px; font-size: 13px; color: var(--text);
+    }
+    .input:focus, .textarea:focus { outline: none; border-color: var(--gold); }
+    .textarea { resize: vertical; min-height: 76px; }
+
+    .seg-bar {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px;
+      background: var(--surface-1); border: 1px solid var(--border);
+      border-radius: 12px; padding: 4px;
+    }
+    .seg-btn {
+      padding: 7px 4px; border-radius: 9px; font-size: 11px; font-weight: 800;
+      color: var(--muted); text-align: center;
+    }
+    .seg-btn.active { background: linear-gradient(135deg, var(--gold), var(--gold-hi)); color: #060b16; }
+
+    .scroll-chips {
+      display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px;
+    }
+    .scroll-chips::-webkit-scrollbar { display: none; }
+    .pill {
+      flex-shrink: 0; padding: 6px 11px; border-radius: 999px; font-size: 11px; font-weight: 700;
+      background: var(--surface-2); border: 1px solid var(--border); color: var(--text);
+    }
+    .pill.active { background: var(--gold); color: #060b16; border-color: var(--gold); }
+
+    .out-box {
+      background: var(--bg); border: 1px solid var(--border); border-radius: 12px;
+      padding: 10px 12px; font-size: 13px; white-space: pre-wrap; line-height: 1.55;
+    }
+
+    /* TAB 1: CAMERA VIEWFINDER */
+    .viewfinder {
+      position: relative;
+      width: 100%;
+      height: 235px;
+      border-radius: 18px;
+      overflow: hidden;
+      background: radial-gradient(circle at center, #132240 0%, #050912 100%);
+      border: 1px solid rgba(212, 175, 55, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .viewfinder video, .viewfinder img {
+      position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
+    }
+    .vf-grid {
+      position: absolute; inset: 0; pointer-events: none;
+      background-image:
+        linear-gradient(to right, rgba(243, 208, 107, 0.16) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(243, 208, 107, 0.16) 1px, transparent 1px);
+      background-size: 33.33% 33.33%;
+    }
+    .reticle {
+      position: relative; z-index: 3; width: 76%; height: 64%; pointer-events: none;
+      animation: pulseReticle 2.4s ease-in-out infinite;
+    }
+    @keyframes pulseReticle {
+      0%, 100% { transform: scale(1); opacity: 0.9; }
+      50% { transform: scale(1.02); opacity: 1; }
+    }
+    .corner {
+      position: absolute; width: 22px; height: 22px; border: 3px solid var(--gold-hi);
+    }
+    .c-tl { top: 0; left: 0; border-right: none; border-bottom: none; border-radius: 8px 0 0 0; }
+    .c-tr { top: 0; right: 0; border-left: none; border-bottom: none; border-radius: 0 8px 0 0; }
+    .c-bl { bottom: 0; left: 0; border-right: none; border-top: none; border-radius: 0 0 0 8px; }
+    .c-br { bottom: 0; right: 0; border-left: none; border-top: none; border-radius: 0 0 8px 0; }
+    .vf-hint {
+      position: relative; z-index: 4; background: rgba(6, 11, 22, 0.72);
+      padding: 6px 12px; border-radius: 999px; font-size: 11px; font-weight: 700;
+      border: 1px solid rgba(212, 175, 55, 0.35); color: var(--gold-hi);
+    }
+    .vf-controls {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 2px;
+    }
+    .shutter-btn {
+      flex: 1; padding: 12px 14px; border-radius: 999px; font-size: 13px; font-weight: 900;
+      background: linear-gradient(135deg, var(--gold), var(--gold-hi)); color: #060b16;
+      box-shadow: 0 0 22px rgba(212, 175, 55, 0.45);
+      display: flex; align-items: center; justify-content: center; gap: 6px;
+    }
+
+    /* TAB 2: SKETCHPAD & VOICE WAVEFORM */
+    .canvas-wrap {
+      width: 100%; border-radius: 14px; overflow: hidden;
+      border: 1px solid var(--border); background: #070d1b;
+    }
+    canvas { display: block; width: 100%; touch-action: none; }
+
+    .voice-bar {
+      display: flex; align-items: center; gap: 10px;
+      background: var(--surface-2); border: 1px solid var(--border);
+      border-radius: 16px; padding: 10px;
+    }
+    .mic-btn {
+      width: 48px; height: 48px; border-radius: 50%; flex-shrink: 0;
+      background: linear-gradient(135deg, var(--gold), var(--gold-hi)); color: #060b16;
+      font-size: 20px; display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 0 16px rgba(212, 175, 55, 0.4);
+    }
+    .mic-btn.listening {
+      background: var(--emerald); animation: micPulse 1s infinite;
+    }
+    @keyframes micPulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.6); }
+      50% { box-shadow: 0 0 0 12px rgba(16, 185, 129, 0); }
+    }
+    .waveform { display: flex; align-items: center; gap: 3px; height: 22px; }
+    .wave-bar {
+      width: 3px; height: 6px; border-radius: 3px; background: var(--gold-hi);
+      transition: height 0.15s ease;
+    }
+    .waveform.active .wave-bar { animation: waveBounce 0.6s ease-in-out infinite alternate; }
+    .waveform.active .wave-bar:nth-child(2) { animation-delay: 0.1s; }
+    .waveform.active .wave-bar:nth-child(3) { animation-delay: 0.2s; }
+    .waveform.active .wave-bar:nth-child(4) { animation-delay: 0.3s; }
+    .waveform.active .wave-bar:nth-child(5) { animation-delay: 0.15s; }
+    @keyframes waveBounce { from { height: 5px; } to { height: 22px; } }
+
+    /* TAB 3: SWIPEABLE 3D FLASHCARD & PODCAST */
+    .swipe-stage { position: relative; height: 215px; perspective: 1000px; touch-action: pan-y; }
+    .fc-card {
+      width: 100%; height: 100%; position: relative;
+      transform-style: preserve-3d;
+      transition: transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
+      cursor: pointer;
+    }
+    .fc-card.dragging { transition: none; }
+    .fc-card.flipped { transform: rotateY(180deg); }
+    .fc-face {
+      position: absolute; inset: 0; backface-visibility: hidden;
+      border-radius: 18px; padding: 18px;
+      background: linear-gradient(155deg, var(--surface-2), var(--surface-1));
+      border: 1px solid var(--border);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      text-align: center; gap: 8px;
+    }
+    .fc-back { transform: rotateY(180deg); border-color: var(--gold); }
+
+    .pod-art {
+      width: 64px; height: 64px; border-radius: 14px; flex-shrink: 0;
+      background: linear-gradient(135deg, #132240, #060b16);
+      border: 1px solid var(--gold);
+      display: flex; align-items: center; justify-content: center; font-size: 26px;
+    }
+    .pod-line { padding: 8px 10px; border-radius: 10px; font-size: 12px; border: 1px solid transparent; }
+    .pod-line.active { background: var(--gold-soft); border-color: var(--gold); font-weight: 700; }
+
+    /* TAB 4: POCKET MATH KEYPAD & FOCUS RING */
+    .keypad { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+    .key {
+      padding: 11px 4px; border-radius: 12px; font-size: 14px; font-weight: 800;
+      background: var(--surface-2); border: 1px solid var(--border); text-align: center;
+    }
+    .key.op { color: var(--gold-hi); background: rgba(212, 175, 55, 0.1); }
+    .key.eq { background: linear-gradient(135deg, var(--gold), var(--gold-hi)); color: #060b16; }
+
+    .ring-wrap { position: relative; width: 170px; height: 170px; margin: 4px auto; display: flex; align-items: center; justify-content: center; }
+    .ring-wrap svg { position: absolute; inset: 0; transform: rotate(-90deg); }
+    .ring-time { font-size: 34px; font-weight: 900; font-family: monospace; color: var(--gold-hi); }
+
+    /* BOTTOM SHEET MODAL */
+    .sheet-backdrop {
+      position: absolute; inset: 0; z-index: 50;
+      background: rgba(0, 0, 0, 0.68);
+      display: flex; align-items: flex-end; justify-content: center;
+    }
+    .sheet {
+      width: 100%; max-height: 82%; overflow-y: auto;
+      background: var(--surface-1);
+      border-top: 1px solid rgba(212, 175, 55, 0.4);
+      border-radius: 24px 24px 0 0;
+      padding: 12px 16px calc(18px + var(--safe-bottom));
+      display: flex; flex-direction: column; gap: 12px;
+      animation: slideUp 0.22s ease-out;
+    }
+    @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+    .sheet-handle { width: 40px; height: 4px; border-radius: 999px; background: var(--border); margin: 0 auto 2px; }
+
+    /* TOAST */
+    .toast {
+      position: absolute; top: 64px; left: 50%; transform: translateX(-50%);
+      z-index: 60; background: linear-gradient(135deg, var(--gold), var(--gold-hi));
+      color: #060b16; padding: 7px 14px; border-radius: 999px;
+      font-size: 11px; font-weight: 900; white-space: nowrap;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.5); pointer-events: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="phone-stage">
+    <div class="app-shell">
+
+      <!-- ================= COMPACT STICKY TOP BAR ================= -->
+      <header class="top-bar">
+        <div class="brand-left">
+          <div class="k-logo" aria-label="Kairo">
+            <svg width="20" height="20" viewBox="0 0 28 28" fill="none">
+              <path d="M7 5V23" stroke="#d4af37" stroke-width="3.2" stroke-linecap="round"/>
+              <path d="M19 6L10.5 14L20 22.5" stroke="#f3d06b" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M21 4L22 6.5L24.5 7.5L22 8.5L21 11L20 8.5L17.5 7.5L20 6.5L21 4Z" fill="#f3d06b"/>
+            </svg>
+          </div>
+          <span class="brand-name">Kairo</span>
+          <button id="btn-grade-pill" type="button" class="grade-pill">HS 9-12 ▾</button>
+        </div>
+
+        <div class="top-right">
+          <button id="btn-mode-pill" type="button" class="mode-toggle">🛡️ Honor</button>
+          <div class="api-dot-wrap" title="AI Connection Status">
+            <span id="api-dot" class="api-dot"></span>
+            <span id="api-txt">Demo</span>
+          </div>
+        </div>
+      </header>
+
+      <!-- ================= SCROLLABLE MAIN CONTENT ================= -->
+      <main class="main-scroll">
+
+        <!-- ========== TAB 1: SNAP (CAMERA-FIRST HOMEWORK SCANNER) ========== -->
+        <section id="pane-snap" class="tab-pane">
+          <div class="between">
+            <span class="badge" id="snap-subj-badge">📚 Algebra I &amp; II</span>
+            <span class="muted">⚡ <strong id="snap-xp">1250</strong> XP • 🛡️ <strong id="snap-streak">6</strong>d</span>
+          </div>
+
+          <!-- Camera Viewfinder -->
+          <div class="viewfinder">
+            <video id="cam-video" autoplay playsinline muted class="hidden"></video>
+            <img id="cam-preview" alt="Uploaded problem" class="hidden" />
+            <div id="vf-grid" class="vf-grid hidden"></div>
+            <div class="reticle">
+              <span class="corner c-tl"></span><span class="corner c-tr"></span>
+              <span class="corner c-bl"></span><span class="corner c-br"></span>
+            </div>
+            <div id="vf-hint" class="vf-hint">Point at homework or tap Demo Snap</div>
+          </div>
+
+          <!-- Camera Action Controls -->
+          <div class="vf-controls">
+            <button id="btn-cam-toggle" type="button" class="btn btn-sec" title="Live Rear Camera">🎥 Cam</button>
+            <button id="btn-grid-toggle" type="button" class="btn btn-sec" title="Grid Overlay">#</button>
+            <button id="btn-shutter" type="button" class="shutter-btn">⚡ Demo Snap</button>
+            <label class="btn btn-sec" style="cursor:pointer;">
+              📁
+              <input id="snap-file" type="file" accept="image/*,.pdf,.txt" class="hidden" />
+            </label>
+          </div>
+
+          <!-- Quick-Type Question Bar -->
+          <div class="card">
+            <div class="between">
+              <strong style="font-size:12px;">✍️ Quick-Type or Paste Question</strong>
+              <span class="muted" id="snap-mode-note">Attempt-First Gate ON</span>
+            </div>
+            <div class="row" style="flex-wrap:nowrap;">
+              <input id="snap-type-in" class="input" placeholder="e.g. Solve 3x + 5 = 20 or ask anything..." />
+              <button id="btn-snap-ask" type="button" class="btn btn-gold">Go</button>
+            </div>
+          </div>
+
+          <!-- Active Problem Card -->
+          <div id="snap-result-card" class="card hidden"></div>
+        </section>
+
+        <!-- ========== TAB 2: TUTOR (VOICE AI & FINGER SKETCHPAD) ========== -->
+        <section id="pane-tutor" class="tab-pane hidden">
+          <!-- Top: Finger Sketchpad -->
+          <div class="card">
+            <div class="between">
+              <strong style="font-size:13px;">🎨 Finger Sketchpad</strong>
+              <button id="btn-send-sketch" type="button" class="btn btn-gold" style="padding:6px 10px;">Send to Kairo</button>
+            </div>
+            <div class="row" style="gap:6px;">
+              <button type="button" data-ink="#f3d06b" class="ink-btn pill" style="background:#f3d06b;color:#060b16;">Gold</button>
+              <button type="button" data-ink="#f1f5f9" class="ink-btn pill" style="background:#f1f5f9;color:#060b16;">White</button>
+              <button type="button" data-ink="#38bdf8" class="ink-btn pill" style="background:#38bdf8;color:#060b16;">Cyan</button>
+              <button id="btn-sk-erase" type="button" class="pill">🧽</button>
+              <button id="btn-sk-undo" type="button" class="pill">↩️</button>
+              <button id="btn-sk-clear" type="button" class="pill">🗑️</button>
+            </div>
+            <div class="canvas-wrap">
+              <canvas id="sketch-canvas" height="175"></canvas>
+            </div>
+          </div>
+
+          <!-- Bottom: Live Voice Tutor -->
+          <div class="card">
+            <div class="between">
+              <strong style="font-size:13px;">🎙️ Live Kairo Tutor</strong>
+              <button id="btn-tts-toggle" type="button" class="pill active">🔊 Voice ON</button>
+            </div>
+            <div id="tutor-feed" class="out-box" style="max-height:145px;overflow-y:auto;">Kairo: Tap the mic to speak, sketch a problem above, or tap a quick chip below!</div>
+            <div class="scroll-chips">
+              <button type="button" class="t-chip pill">Explain simpler</button>
+              <button type="button" class="t-chip pill">Give me a hint</button>
+              <button type="button" class="t-chip pill">Quiz me on this</button>
+            </div>
+            <div class="voice-bar">
+              <button id="btn-mic" type="button" class="mic-btn" aria-label="Tap to Speak">🎤</button>
+              <div class="stack" style="flex:1;gap:4px;">
+                <div class="between">
+                  <span id="mic-status" style="font-size:12px;font-weight:800;">Tap mic to speak</span>
+                  <div id="mic-wave" class="waveform">
+                    <span class="wave-bar"></span><span class="wave-bar"></span><span class="wave-bar"></span><span class="wave-bar"></span><span class="wave-bar"></span>
+                  </div>
+                </div>
+                <div class="row" style="flex-wrap:nowrap;">
+                  <input id="tutor-in" class="input" style="padding:7px 10px;font-size:12px;" placeholder="Or type a message..." />
+                  <button id="btn-tutor-send" type="button" class="btn btn-em" style="padding:7px 10px;">Send</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ========== TAB 3: STUDY (SWIPE CARDS, COMMUTE AUDIO, MISTAKE SPRINT) ========== -->
+        <section id="pane-study" class="tab-pane hidden">
+          <div class="seg-bar">
+            <button type="button" data-st="cards" class="st-seg seg-btn active">🃏 Swipe Cards</button>
+            <button type="button" data-st="audio" class="st-seg seg-btn">🎧 Commute</button>
+            <button type="button" data-st="sprint" class="st-seg seg-btn">🎯 Sprint</button>
+          </div>
+
+          <!-- 3A: SWIPEABLE 3D FLASHCARDS -->
+          <div id="st-cards" class="st-pane stack">
+            <div class="between">
+              <span class="muted">Swipe right ✅ Got It • Left 🔁 Vault</span>
+              <span id="fc-count" class="badge">1 / 3</span>
+            </div>
+            <div class="swipe-stage" id="swipe-stage">
+              <div id="fc-card" class="fc-card">
+                <div class="fc-face">
+                  <span class="badge">TAP TO FLIP</span>
+                  <div id="fc-q" style="font-size:16px;font-weight:800;"></div>
+                </div>
+                <div class="fc-face fc-back">
+                  <span class="badge badge-em">ANSWER</span>
+                  <div id="fc-a" style="font-size:15px;font-weight:700;"></div>
+                </div>
+              </div>
+            </div>
+            <div class="row" style="justify-content:space-between;">
+              <button id="btn-fc-again" type="button" class="btn btn-danger" style="flex:1;">🔁 Again</button>
+              <button id="btn-fc-good" type="button" class="btn btn-sec" style="flex:1;">👍 Good</button>
+              <button id="btn-fc-easy" type="button" class="btn btn-em" style="flex:1;">✅ Easy</button>
+            </div>
+            <div class="row">
+              <button id="btn-quick-card" type="button" class="btn btn-sec" style="flex:1;">+ Quick Card</button>
+              <button id="btn-lec-cards" type="button" class="btn btn-gold" style="flex:1;">🎙️ Lecture → Cards</button>
+            </div>
+          </div>
+
+          <!-- 3B: COMMUTE AUDIO (HANDS-FREE PODCAST) -->
+          <div id="st-audio" class="st-pane hidden stack">
+            <div class="card">
+              <div class="row" style="flex-wrap:nowrap;">
+                <div class="pod-art">🎧</div>
+                <div class="stack" style="flex:1;gap:3px;">
+                  <strong style="font-size:14px;">Kairo Commute Audio</strong>
+                  <span class="muted" id="pod-subj-lbl">Host Alex &amp; Host Maya • Hands-Free</span>
+                  <div id="pod-eq" class="waveform">
+                    <span class="wave-bar"></span><span class="wave-bar"></span><span class="wave-bar"></span><span class="wave-bar"></span><span class="wave-bar"></span>
+                  </div>
+                </div>
+              </div>
+              <div class="row" style="justify-content:space-between;">
+                <button id="btn-pod-prev" type="button" class="btn btn-sec">⏪ -10s</button>
+                <button id="btn-pod-play" type="button" class="btn btn-gold" style="flex:1;">▶ Play</button>
+                <button id="btn-pod-stop" type="button" class="btn btn-danger">⏹</button>
+                <button id="btn-pod-next" type="button" class="btn btn-sec">+10s ⏩</button>
+                <button id="btn-pod-spd" type="button" class="btn btn-sec">1.0x</button>
+              </div>
+              <div id="pod-script" class="stack" style="max-height:150px;overflow-y:auto;"></div>
+            </div>
+            <div class="card">
+              <strong style="font-size:12px;">✨ Generate Commute Audio from Notes</strong>
+              <textarea id="pod-notes" class="textarea" placeholder="Paste class notes or tap Demo to generate a 2-host audio summary..."></textarea>
+              <div class="row">
+                <button id="btn-pod-demo" type="button" class="btn btn-sec">Demo Notes</button>
+                <button id="btn-pod-gen" type="button" class="btn btn-gold" style="flex:1;">Generate Podcast</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- 3C: MISTAKE SPRINT -->
+          <div id="st-sprint" class="st-pane hidden stack">
+            <div class="card">
+              <div class="between">
+                <strong style="font-size:13px;">🎯 Mistake Vault &amp; Fix-It Sprint</strong>
+                <button id="btn-start-sprint" type="button" class="btn btn-gold" style="padding:6px 10px;">⚡ Start Sprint</button>
+              </div>
+              <div id="sprint-box" class="hidden stack" style="padding:10px;border-radius:12px;background:var(--bg);border:1px solid var(--gold);"></div>
+              <div id="vault-list" class="stack"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ========== TAB 4: TOOLS (POCKET MATH, FOCUS RING, QUICK CHECK) ========== -->
+        <section id="pane-tools" class="tab-pane hidden">
+          <div class="seg-bar">
+            <button type="button" data-tl="math" class="tl-seg seg-btn active">🧮 Math</button>
+            <button type="button" data-tl="focus" class="tl-seg seg-btn">⏱️ Focus</button>
+            <button type="button" data-tl="write" class="tl-seg seg-btn">✍️ Check</button>
+          </div>
+
+          <!-- 4A: POCKET MATH & MINI GRAPHER -->
+          <div id="tl-math" class="tl-pane stack">
+            <div class="card">
+              <input id="calc-in" class="input" style="font-family:monospace;font-size:15px;font-weight:800;" value="2*x^2 - 3" />
+              <div id="calc-out" class="out-box" style="font-family:monospace;color:var(--gold-hi);font-weight:800;">Result (x=0): -3</div>
+              <div class="keypad" id="keypad">
+                <button type="button" data-k="7" class="key">7</button>
+                <button type="button" data-k="8" class="key">8</button>
+                <button type="button" data-k="9" class="key">9</button>
+                <button type="button" data-k="/" class="key op">÷</button>
+                <button type="button" data-k="4" class="key">4</button>
+                <button type="button" data-k="5" class="key">5</button>
+                <button type="button" data-k="6" class="key">6</button>
+                <button type="button" data-k="*" class="key op">×</button>
+                <button type="button" data-k="1" class="key">1</button>
+                <button type="button" data-k="2" class="key">2</button>
+                <button type="button" data-k="3" class="key">3</button>
+                <button type="button" data-k="-" class="key op">−</button>
+                <button type="button" data-k="0" class="key">0</button>
+                <button type="button" data-k="." class="key">.</button>
+                <button type="button" data-k="x" class="key op">x</button>
+                <button type="button" data-k="+" class="key op">+</button>
+                <button type="button" data-k="sqrt(" class="key op">√</button>
+                <button type="button" data-k="sin(" class="key op">sin</button>
+                <button type="button" data-k="cos(" class="key op">cos</button>
+                <button type="button" data-k="^" class="key op">^</button>
+                <button type="button" data-k="pi" class="key op">π</button>
+                <button type="button" data-k=")" class="key op">)</button>
+                <button type="button" data-k="C" class="key btn-danger">C</button>
+                <button type="button" data-k="=" class="key eq">=</button>
+              </div>
+            </div>
+            <div class="card">
+              <div class="between">
+                <strong style="font-size:12px;">📈 Live f(x) Grapher</strong>
+                <div class="row" style="gap:4px;">
+                  <button id="btn-gz-in" type="button" class="pill">＋</button>
+                  <button id="btn-gz-out" type="button" class="pill">－</button>
+                  <button id="btn-g-plot" type="button" class="pill active">Plot</button>
+                </div>
+              </div>
+              <div class="canvas-wrap"><canvas id="graph-canvas" height="150"></canvas></div>
+            </div>
+          </div>
+
+          <!-- 4B: FOCUS RING (POMODORO) -->
+          <div id="tl-focus" class="tl-pane hidden stack">
+            <div class="card" style="align-items:center;text-align:center;">
+              <div class="row" style="justify-content:center;">
+                <button type="button" data-min="25" class="f-preset pill active">25m Focus</button>
+                <button type="button" data-min="5" class="f-preset pill">5m Break</button>
+                <button type="button" data-min="15" class="f-preset pill">15m Sprint</button>
+              </div>
+              <div class="ring-wrap">
+                <svg width="170" height="170" viewBox="0 0 170 170">
+                  <circle cx="85" cy="85" r="74" stroke="#1e2d4a" stroke-width="10" fill="none" />
+                  <circle id="ring-prog" cx="85" cy="85" r="74" stroke="#f3d06b" stroke-width="10" fill="none"
+                          stroke-linecap="round" stroke-dasharray="465" stroke-dashoffset="0" />
+                </svg>
+                <div class="stack" style="gap:2px;">
+                  <div id="ring-time" class="ring-time">25:00</div>
+                  <span id="ring-lbl" class="muted">Focus Session</span>
+                </div>
+              </div>
+              <div class="row" style="justify-content:center;">
+                <button id="btn-f-start" type="button" class="btn btn-em">▶ Start</button>
+                <button id="btn-f-pause" type="button" class="btn btn-sec">⏸ Pause</button>
+                <button id="btn-f-reset" type="button" class="btn btn-sec">↺ Reset</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- 4C: QUICK ESSAY / NOTE CHECK -->
+          <div id="tl-write" class="tl-pane hidden stack">
+            <div class="card">
+              <div class="between">
+                <strong style="font-size:13px;">✍️ Quick Essay &amp; Note Check</strong>
+                <span class="muted" id="w-stats">0w • 1m read</span>
+              </div>
+              <textarea id="w-in" class="textarea" style="min-height:130px;" placeholder="Paste or dictate a paragraph for instant readability & Kairo AI rubric feedback..."></textarea>
+              <div class="row">
+                <button id="btn-w-check" type="button" class="btn btn-gold" style="flex:1;">✨ Kairo Rubric Feedback</button>
+                <button id="btn-w-clear" type="button" class="btn btn-sec">Clear</button>
+              </div>
+              <div id="w-out" class="out-box hidden"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ========== TAB 5: ME (GRADE MATRIX, PARENT SHIELD & SETTINGS) ========== -->
+        <section id="pane-me" class="tab-pane hidden">
+          <!-- Streak & XP Progress Card -->
+          <div class="card">
+            <div class="between">
+              <div>
+                <div style="font-size:16px;font-weight:900;">Scholar Level <span id="me-lvl" style="color:var(--gold-hi);">6</span></div>
+                <div class="muted">🔥 <strong id="me-streak">6</strong> Day Streak • ⚡ <strong id="me-xp">1250</strong> XP</div>
+              </div>
+              <span class="badge badge-em" id="me-cards-cnt">3 Cards</span>
+            </div>
+          </div>
+
+          <!-- 6-Tier Grade-Gated Curriculum Matrix -->
+          <div class="card">
+            <div class="between">
+              <strong style="font-size:13px;">🎓 K–PhD Curriculum Matrix</strong>
+              <button id="btn-me-accel" type="button" class="pill">🚀 All: OFF</button>
+            </div>
+            <div id="me-grade-chips" class="scroll-chips"></div>
+            <div id="me-subj-chips" class="scroll-chips"></div>
+            <div class="row" style="flex-wrap:nowrap;">
+              <input id="me-custom-subj" class="input" style="padding:7px 10px;font-size:12px;" placeholder="+ Add custom subject..." />
+              <button id="btn-me-add-subj" type="button" class="btn btn-gold" style="padding:7px 12px;">Add</button>
+            </div>
+          </div>
+
+          <!-- Kairo Honor Shield & Proof-of-Work -->
+          <div class="card">
+            <strong style="font-size:13px;">🛡️ Kairo Honor Shield &amp; Integrity</strong>
+            <div class="row">
+              <button id="btn-pin-sheet" type="button" class="btn btn-em" style="flex:1;">🔒 Parent PIN: OFF</button>
+              <button id="btn-pow-sheet" type="button" class="btn btn-sec" style="flex:1;">📜 Proof-of-Work</button>
+            </div>
+          </div>
+
+          <!-- Mobile Settings -->
+          <div class="card">
+            <strong style="font-size:13px;">⚙️ Mobile Preferences</strong>
+            <label class="between" style="cursor:pointer;"><span>📳 Haptic Vibration</span><input id="chk-haptic" type="checkbox" checked /></label>
+            <label class="between" style="cursor:pointer;"><span>🔊 Auto-Speak Tutor</span><input id="chk-autospeak" type="checkbox" checked /></label>
+            <label class="between" style="cursor:pointer;"><span>📖 Dyslexia Spacing</span><input id="chk-dyslexia" type="checkbox" /></label>
+            <label class="between" style="cursor:pointer;"><span>🌟 Kid-Friendly Mode</span><input id="chk-kid" type="checkbox" /></label>
+            <div class="row" style="margin-top:4px;">
+              <button id="btn-pwa-guide" type="button" class="btn btn-gold" style="flex:1;">📲 Install on Phone</button>
+              <button id="btn-export-data" type="button" class="btn btn-sec">⬇ JSON</button>
+              <button id="btn-reset-data" type="button" class="btn btn-danger">🗑️</button>
+            </div>
+          </div>
+        </section>
+
+      </main>
+
+      <!-- ================= PERSISTENT 5-TAB BOTTOM DOCK ================= -->
+      <nav class="bottom-dock" aria-label="Bottom Navigation">
+        <button type="button" data-tab="snap" class="dock-btn active"><span class="ico">📷</span><span>Snap</span></button>
+        <button type="button" data-tab="tutor" class="dock-btn"><span class="ico">🎙️</span><span>Tutor</span></button>
+        <button type="button" data-tab="study" class="dock-btn"><span class="ico">🃏</span><span>Study</span></button>
+        <button type="button" data-tab="tools" class="dock-btn"><span class="ico">🧮</span><span>Tools</span></button>
+        <button type="button" data-tab="me" class="dock-btn"><span class="ico">👤</span><span>Me</span></button>
+      </nav>
+
+      <!-- ================= SLIDE-UP BOTTOM SHEET ================= -->
+      <div id="sheet-bg" class="sheet-backdrop hidden">
+        <div class="sheet">
+          <div class="sheet-handle"></div>
+          <div class="between">
+            <strong id="sheet-title" style="font-size:15px;">Kairo</strong>
+            <button id="sheet-close" type="button" class="pill">✕</button>
+          </div>
+          <div id="sheet-body" class="stack"></div>
+        </div>
+      </div>
+
+      <!-- TOAST -->
+      <div id="toast" class="toast hidden"></div>
+    </div>
+  </div>
+
+  <!-- ================= SINGLE ZERO-ERROR ES6 SCRIPT ================= -->
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      'use strict';
+
+      const KEY = 'kairo_mobile_v1';
+      function sGet(k) { try { return localStorage.getItem(k); } catch (_) { return null; } }
+      function sSet(k, v) { try { localStorage.setItem(k, v); } catch (_) {} }
+      function sDel(k) { try { localStorage.removeItem(k); } catch (_) {} }
+
+      function esc(s) {
+        return String(s == null ? '' : s)
+          .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      }
+
+      // 6-Tier Grade-Gated Curriculum Matrix
+      const MATRIX = {
+        K: {
+          short: 'K', label: 'Kindergarten', rank: 0, tier: 'fast',
+          subjects: ['Phonics & Sight Words', 'Counting & Shapes', 'Nature & Weather', 'Storytime'],
+          demo: { q: 'Maya has 3 red apples and gets 2 more green apples. How many apples altogether?', hint: 'Count up from 3: four, five!', formula: '3 + 2 = 5', sol: '5 apples', key: '5' }
+        },
+        '1-5': {
+          short: 'Elem 1-5', label: 'Elementary (1-5)', rank: 1, tier: 'fast',
+          subjects: ['Arithmetic & Fractions', 'Reading', 'Grammar', 'Elementary Science', 'Social Studies'],
+          demo: { q: 'What fraction is equivalent to 1/2 with a denominator of 8?', hint: 'Multiply top and bottom of 1/2 by 4.', formula: '(1×4)/(2×4) = 4/8', sol: '4/8', key: '4/8' }
+        },
+        '6-8': {
+          short: 'Mid 6-8', label: 'Middle School (6-8)', rank: 2, tier: 'standard',
+          subjects: ['Pre-Algebra', 'Geometry Basics', 'ELA & Essays', 'Life & Earth Science', 'US History'],
+          demo: { q: 'Solve for x: 3x + 5 = 20', hint: 'Subtract 5 from both sides first, then divide by 3.', formula: '3x = 15 → x = 5', sol: 'x = 5', key: '5' }
+        },
+        '9-12': {
+          short: 'HS 9-12', label: 'High School (9-12)', rank: 3, tier: 'standard',
+          subjects: ['Algebra I & II', 'AP Calculus', 'Biology', 'Chemistry', 'Physics', 'US History', 'SAT Prep'],
+          demo: { q: 'Find the derivative of f(x) = (3x² + 1)⁴.', hint: 'Use Chain Rule: outer derivative 4(3x²+1)³ times inner derivative 6x.', formula: "d/dx[u⁴] = 4u³·u'", sol: "f'(x) = 24x(3x² + 1)³", key: '24x' }
+        },
+        undergrad: {
+          short: 'College', label: 'Undergraduate', rank: 4, tier: 'deep',
+          subjects: ['Linear Algebra', 'Multivariable Calc', 'Organic Chem', 'Economics', 'Data Structures'],
+          demo: { q: 'Find the eigenvalues of diagonal matrix A = [[2, 0], [0, 5]].', hint: 'Eigenvalues of a diagonal matrix are its main diagonal entries.', formula: 'det(A - λI) = (2-λ)(5-λ) = 0', sol: 'λ = 2 and λ = 5', key: '5' }
+        },
+        grad: {
+          short: 'Grad/PhD', label: 'Graduate / PhD', rank: 5, tier: 'deep',
+          subjects: ['Research Methods', 'Statistical Modeling', 'AI & ML Theory', 'Dissertation Defense'],
+          demo: { q: 'Why does L1 (Lasso) regularization create sparse weights compared to L2 (Ridge)?', hint: 'Consider the diamond-shaped L1 constraint corners on the coordinate axes.', formula: 'min ||y - Xw||² + λ||w||₁', sol: 'L1 penalty has corners on the axes, driving weak feature weights to exact zero.', key: 'zero' }
+        }
+      };
+
+      const ALL_SUBJ = [...new Set(Object.values(MATRIX).flatMap(m => m.subjects))];
+
+      const DEFAULT = {
+        honorMode: true,
+        pinLocked: false,
+        pinCode: '1234',
+        grade: '9-12',
+        subject: 'Algebra I & II',
+        customSubjects: [],
+        accelerated: false,
+        haptics: true,
+        autoSpeak: true,
+        dyslexia: false,
+        kidMode: false,
+        xp: 1250,
+        streak: 6,
+        flashcards: [
+          { q: 'Power Rule for derivatives?', a: 'd/dx(x^n) = n · x^(n-1)' },
+          { q: 'Powerhouse of the cell?', a: 'Mitochondria (generates ATP)' },
+          { q: 'Newton’s Second Law?', a: 'F = m · a' }
+        ],
+        vault: [
+          { id: 1, subject: 'AP Calculus', q: 'Derivative of sin(2x)?', ans: '2cos(2x)', mastered: false },
+          { id: 2, subject: 'Chemistry', q: 'Formula for Molarity?', ans: 'M = moles / liters', mastered: false }
+        ],
+        pow: [
+          { t: 'Today', type: 'Kairo Honor', detail: 'Session started with Attempt-First Gate active.' }
+        ]
+      };
+
+      let state = (() => {
+        try {
+          const r = sGet(KEY);
+          return r ? Object.assign(JSON.parse(JSON.stringify(DEFAULT)), JSON.parse(r)) : JSON.parse(JSON.stringify(DEFAULT));
+        } catch (_) { return JSON.parse(JSON.stringify(DEFAULT)); }
+      })();
+      function save() { sSet(KEY, JSON.stringify(state)); }
+
+      function haptic(ms = 12) {
+        if (!state.haptics) return;
+        try { if (navigator.vibrate) navigator.vibrate(ms); } catch (_) {}
+      }
+
+      let toastT = null;
+      function toast(msg) {
+        const el = document.getElementById('toast');
+        el.textContent = msg;
+        el.classList.remove('hidden');
+        clearTimeout(toastT);
+        toastT = setTimeout(() => el.classList.add('hidden'), 2200);
+      }
+
+      function speak(text) {
+        try {
+          if ('speechSynthesis' in window) {
+            window.speechSynthesis.cancel();
+            window.speechSynthesis.speak(new SpeechSynthesisUtterance(text));
+          }
+        } catch (_) {}
+      }
+
+      function logPoW(type, detail) {
+        const t = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        state.pow.unshift({ t, type, detail });
+        if (state.pow.length > 35) state.pow.pop();
+        save();
+      }
+
+      function addXP(pts) {
+        const g = state.honorMode ? pts * 2 : pts;
+        state.xp += g;
+        save();
+        syncHeaderAndMe();
+        toast(`+${g} XP ${state.honorMode ? '(2x Honor!)' : ''}`);
+      }
+
+      // Bottom Sheet Helpers
+      function openSheet(title, html) {
+        document.getElementById('sheet-title').textContent = title;
+        document.getElementById('sheet-body').innerHTML = html;
+        document.getElementById('sheet-bg').classList.remove('hidden');
+      }
+      function closeSheet() { document.getElementById('sheet-bg').classList.add('hidden'); }
+      document.getElementById('sheet-close').addEventListener('click', closeSheet);
+      document.getElementById('sheet-bg').addEventListener('click', e => { if (e.target.id === 'sheet-bg') closeSheet(); });
+
+      // ================= LIVE /api/gemini INTEGRATION =================
+      function setApiStatus(live) {
+        document.getElementById('api-dot').classList.toggle('live', live);
+        document.getElementById('api-txt').textContent = live ? 'Live Gemini' : 'Demo';
+      }
+
+      async function askKairoGemini({ prompt, imageBase64 = null, tier = null, fallback = '' }) {
+        const gObj = MATRIX[state.grade] || MATRIX['9-12'];
+        try {
+          const res = await fetch('/api/gemini', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              prompt,
+              imageBase64,
+              tier: tier || gObj.tier,
+              honorMode: state.honorMode,
+              gradeLevel: gObj.label,
+              subject: state.subject
+            })
+          });
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          const data = await res.json();
+          if (data && data.text) {
+            setApiStatus(true);
+            return data.text;
+          }
+          throw new Error('No text');
+        } catch (_) {
+          setApiStatus(false);
+          if (fallback) return fallback;
+          return state.honorMode
+            ? `🛡️ [Kairo Honor • ${gObj.label} • ${state.subject}]\nBefore revealing the answer, what is the first known rule or value you see? Share your first step!`
+            : `⚡ [Kairo God Mode • ${gObj.label} • ${state.subject}]\n1. Identify the core concept.\n2. Apply the verified formula step-by-step.\n3. Double-check units and final answer.`;
+        }
+      }
+
+      // ================= NAVIGATION (BOTTOM DOCK + SEGMENTED BARS) =================
+      function switchTab(id) {
+        haptic(10);
+        document.querySelectorAll('.tab-pane').forEach(p => p.classList.toggle('hidden', p.id !== 'pane-' + id));
+        document.querySelectorAll('.dock-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === id));
+        if (id === 'tutor') resizeSketch();
+        if (id === 'tools') plotGraph();
+      }
+      document.querySelectorAll('.dock-btn').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+
+      document.querySelectorAll('.st-seg').forEach(b => b.addEventListener('click', () => {
+        haptic(8);
+        document.querySelectorAll('.st-seg').forEach(x => x.classList.toggle('active', x === b));
+        document.querySelectorAll('.st-pane').forEach(p => p.classList.toggle('hidden', p.id !== 'st-' + b.dataset.st));
+      }));
+
+      document.querySelectorAll('.tl-seg').forEach(b => b.addEventListener('click', () => {
+        haptic(8);
+        document.querySelectorAll('.tl-seg').forEach(x => x.classList.toggle('active', x === b));
+        document.querySelectorAll('.tl-pane').forEach(p => p.classList.toggle('hidden', p.id !== 'tl-' + b.dataset.tl));
+        if (b.dataset.tl === 'math') plotGraph();
+      }));
+
+      // ================= HEADER CONTROLS (MODE & GRADE SHEET) =================
+      function syncHeaderAndMe() {
+        const gObj = MATRIX[state.grade] || MATRIX['9-12'];
+        document.getElementById('btn-grade-pill').textContent = `${gObj.short} ▾`;
+        const mp = document.getElementById('btn-mode-pill');
+        mp.textContent = state.honorMode ? '🛡️ Honor' : '⚡ God Mode';
+        mp.classList.toggle('god', !state.honorMode);
+
+        document.getElementById('snap-subj-badge').textContent = `📚 ${state.subject}`;
+        document.getElementById('snap-xp').textContent = state.xp;
+        document.getElementById('snap-streak').textContent = state.streak;
+        document.getElementById('snap-mode-note').textContent = state.honorMode ? 'Attempt-First Gate ON' : 'Full Solutions ON';
+
+        document.getElementById('me-lvl').textContent = Math.floor(state.xp / 250) + 1;
+        document.getElementById('me-streak').textContent = state.streak;
+        document.getElementById('me-xp').textContent = state.xp;
+        document.getElementById('me-cards-cnt').textContent = `${state.flashcards.length} Cards`;
+        document.getElementById('btn-pin-sheet').textContent = state.pinLocked ? '🔒 Parent PIN: ON' : '🔓 Parent PIN: OFF';
+
+        document.body.classList.toggle('dyslexia', state.dyslexia);
+        document.body.classList.toggle('kid-mode', state.kidMode || gObj.rank <= 1);
+        document.getElementById('chk-haptic').checked = state.haptics;
+        document.getElementById('chk-autospeak').checked = state.autoSpeak;
+        document.getElementById('chk-dyslexia').checked = state.dyslexia;
+        document.getElementById('chk-kid').checked = state.kidMode || gObj.rank <= 1;
+
+        renderMeMatrix();
+      }
+
+      document.getElementById('btn-mode-pill').addEventListener('click', () => {
+        haptic(15);
+        if (state.honorMode && state.pinLocked) {
+          openSheet('🔒 Parent PIN Required', `
+            <p class="muted">Enter Parent PIN to switch to Kairo God Mode (default: 1234):</p>
+            <input id="sh-pin-in" type="password" class="input" placeholder="Enter PIN" />
+            <button id="sh-pin-go" type="button" class="btn btn-gold">Unlock God Mode</button>
+          `);
+          document.getElementById('sh-pin-go').addEventListener('click', () => {
+            if (document.getElementById('sh-pin-in').value.trim() === state.pinCode) {
+              state.honorMode = false; logPoW('Mode Switch', 'PIN verified; unlocked Kairo God Mode.');
+              save(); syncHeaderAndMe(); renderSnapResult(); closeSheet(); toast('⚡ Kairo God Mode Active');
+            } else toast('Incorrect PIN');
+          });
+          return;
+        }
+        state.honorMode = !state.honorMode;
+        logPoW('Mode Switch', state.honorMode ? 'Switched to Kairo Honor.' : 'Switched to Kairo God Mode.');
+        save(); syncHeaderAndMe(); renderSnapResult();
+        toast(state.honorMode ? '🛡️ Kairo Honor Active' : '⚡ Kairo God Mode Active');
+      });
+
+      document.getElementById('btn-grade-pill').addEventListener('click', () => {
+        haptic(10);
+        const gBtns = Object.keys(MATRIX).map(k =>
+          `<button type="button" data-g="${k}" class="sh-g pill ${k === state.grade ? 'active' : ''}">${MATRIX[k].label}</button>`
+        ).join('');
+        const subjs = state.accelerated ? [...new Set([...ALL_SUBJ, ...state.customSubjects])] : [...new Set([...MATRIX[state.grade].subjects, ...state.customSubjects])];
+        const sBtns = subjs.map(s =>
+          `<button type="button" data-s="${esc(s)}" class="sh-s pill ${s === state.subject ? 'active' : ''}">${esc(s)}</button>`
+        ).join('');
+        openSheet('🎓 Grade & Subject', `
+          <div class="muted">Academic Tier:</div>
+          <div class="row">${gBtns}</div>
+          <div class="muted">Active Subject:</div>
+          <div class="row">${sBtns}</div>
+        `);
+        document.querySelectorAll('.sh-g').forEach(b => b.addEventListener('click', () => {
+          state.grade = b.dataset.g;
+          state.subject = MATRIX[state.grade].subjects[0];
+          save(); syncHeaderAndMe(); closeSheet(); toast(`Grade: ${MATRIX[state.grade].label}`);
+        }));
+        document.querySelectorAll('.sh-s').forEach(b => b.addEventListener('click', () => {
+          state.subject = b.dataset.s; save(); syncHeaderAndMe(); closeSheet(); toast(`Subject: ${state.subject}`);
+        }));
+      });
+
+      // ================= TAB 1: SNAP (CAMERA & HOMEWORK SCANNER) =================
+      let camStream = null, activeProblem = null;
+
+      document.getElementById('btn-grid-toggle').addEventListener('click', () => {
+        haptic(8);
+        document.getElementById('vf-grid').classList.toggle('hidden');
+      });
+
+      document.getElementById('btn-cam-toggle').addEventListener('click', async () => {
+        haptic(12);
+        const vid = document.getElementById('cam-video');
+        const hint = document.getElementById('vf-hint');
+        if (camStream) {
+          camStream.getTracks().forEach(t => t.stop());
+          camStream = null;
+          vid.classList.add('hidden');
+          hint.classList.remove('hidden');
+          document.getElementById('btn-cam-toggle').textContent = '🎥 Cam';
+          return;
+        }
+        try {
+          camStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' }, audio: false });
+          vid.srcObject = camStream;
+          vid.classList.remove('hidden');
+          document.getElementById('cam-preview').classList.add('hidden');
+          hint.classList.add('hidden');
+          document.getElementById('btn-cam-toggle').textContent = '⏹ Stop';
+          toast('Rear camera active!');
+        } catch (_) {
+          toast('Camera needs HTTPS or permission. Use Demo Snap or Upload!');
+        }
+      });
+
+      document.getElementById('snap-file').addEventListener('change', e => {
+        const f = e.target.files[0]; if (!f) return;
+        const img = document.getElementById('cam-preview');
+        if (f.type.startsWith('image/')) {
+          const r = new FileReader();
+          r.onload = () => { img.src = r.result; img.classList.remove('hidden'); document.getElementById('vf-hint').classList.add('hidden'); };
+          r.readAsDataURL(f);
+        }
+        activeProblem = { q: `Uploaded Homework: ${f.name}`, hint: 'Identify the main unknown and known quantities.', formula: 'Standard method', sol: 'Step-by-step analysis ready via /api/gemini.', key: '' };
+        renderSnapResult();
+        toast(`Loaded ${f.name}`);
+      });
+
+      document.getElementById('btn-shutter').addEventListener('click', () => {
+        haptic(20);
+        const gObj = MATRIX[state.grade] || MATRIX['9-12'];
+        activeProblem = Object.assign({}, gObj.demo);
+        renderSnapResult();
+        toast(`📸 Snapped ${gObj.short} problem!`);
+      });
+
+      document.getElementById('btn-snap-ask').addEventListener('click', () => {
+        const q = document.getElementById('snap-type-in').value.trim();
+        if (!q) return toast('Type a question first.');
+        haptic(12);
+        activeProblem = { q, hint: 'Break the problem into smaller known steps.', formula: 'Core subject principle', sol: 'Verified solution via Kairo AI.', key: '' };
+        renderSnapResult();
+      });
+
+      function renderSnapResult() {
+        const card = document.getElementById('snap-result-card');
+        if (!activeProblem) { card.classList.add('hidden'); return; }
+        card.classList.remove('hidden');
+
+        if (state.honorMode) {
+          card.innerHTML = `
+            <div class="between"><span class="badge badge-em">🛡️ KAIRO HONOR</span><span class="muted">2x XP Active</span></div>
+            <div style="font-weight:800;">${esc(activeProblem.q)}</div>
+            <input id="h-att" class="input" placeholder="Type your attempt or first step..." />
+            <div class="row">
+              <button id="btn-h-check" type="button" class="btn btn-em" style="flex:1;">Check Attempt</button>
+              <button id="btn-h-hint" type="button" class="btn btn-sec" style="flex:1;">💡 Socratic Hint</button>
+            </div>
+            <div id="h-fb" class="out-box hidden"></div>
+          `;
+          document.getElementById('btn-h-check').addEventListener('click', () => {
+            const att = document.getElementById('h-att').value.trim();
+            const fb = document.getElementById('h-fb');
+            fb.classList.remove('hidden');
+            if (!att) { fb.textContent = '🛡️ Attempt-First Gate: Enter your own guess or first step above!'; return; }
+            logPoW('Attempt', `${state.subject}: "${att}"`);
+            const ok = activeProblem.key && att.toLowerCase().includes(activeProblem.key.toLowerCase());
+            if (ok) {
+              state.streak++; addXP(20);
+              fb.textContent = `✅ Breakthrough! Correct answer: ${activeProblem.sol}`;
+            } else {
+              state.vault.unshift({ id: Date.now(), subject: state.subject, q: activeProblem.q, ans: activeProblem.sol, mastered: false });
+              save(); renderVault();
+              fb.textContent = '🤔 Not quite yet — saved to Mistake Vault. Tap Socratic Hint for guidance!';
+            }
+          });
+          document.getElementById('btn-h-hint').addEventListener('click', async () => {
+            const fb = document.getElementById('h-fb');
+            fb.classList.remove('hidden'); fb.textContent = 'Thinking...';
+            logPoW('Hint', `Requested hint in ${state.subject}`);
+            fb.textContent = await askKairoGemini({ prompt: `Give a Socratic hint (no final answer) for: ${activeProblem.q}`, fallback: `💡 Hint: ${activeProblem.hint}` });
+          });
+        } else {
+          card.innerHTML = `
+            <div class="between"><span class="badge">⚡ KAIRO GOD MODE</span><button id="btn-g-read" type="button" class="pill">🔊 Read</button></div>
+            <div style="font-weight:800;">${esc(activeProblem.q)}</div>
+            <div id="g-sol" class="out-box"><strong>Key Formula:</strong> ${esc(activeProblem.formula)}\n<strong>Step-by-Step:</strong> ${esc(activeProblem.hint)}\n<strong>Final Answer:</strong> ${esc(activeProblem.sol)}</div>
+            <div class="row">
+              <button id="btn-g-vault" type="button" class="btn btn-sec" style="flex:1;">🩹 Save to Vault</button>
+              <button id="btn-g-fc" type="button" class="btn btn-gold" style="flex:1;">🃏 Make Flashcard</button>
+            </div>
+          `;
+          document.getElementById('btn-g-read').addEventListener('click', () => speak(`${activeProblem.q}. ${activeProblem.hint}. Final answer: ${activeProblem.sol}`));
+          document.getElementById('btn-g-vault').addEventListener('click', () => {
+            state.vault.unshift({ id: Date.now(), subject: state.subject, q: activeProblem.q, ans: activeProblem.sol, mastered: false });
+            save(); renderVault(); toast('Saved to Mistake Vault!');
+          });
+          document.getElementById('btn-g-fc').addEventListener('click', () => {
+            state.flashcards.unshift({ q: activeProblem.q, a: activeProblem.sol });
+            save(); renderFC(); syncHeaderAndMe(); toast('Added to Swipe Cards!');
+          });
+        }
+      }
+
+      // ================= TAB 2: TUTOR (SKETCHPAD & VOICE AI) =================
+      const skCanvas = document.getElementById('sketch-canvas');
+      const skCtx = skCanvas.getContext('2d');
+      let skDraw = false, skColor = '#f3d06b', skSize = 3, skHistory = [];
+
+      function resizeSketch() {
+        const w = skCanvas.parentElement.clientWidth || 340;
+        if (skCanvas.width !== w) { skCanvas.width = w; skCanvas.height = 175; }
+      }
+      function skPos(e) {
+        const r = skCanvas.getBoundingClientRect();
+        const pt = e.touches ? e.touches[0] : e;
+        return { x: pt.clientX - r.left, y: pt.clientY - r.top };
+      }
+      function saveSketchSnap() {
+        try { skHistory.push(skCanvas.toDataURL()); if (skHistory.length > 10) skHistory.shift(); } catch (_) {}
+      }
+      skCanvas.addEventListener('mousedown', e => { saveSketchSnap(); skDraw = true; const p = skPos(e); skCtx.beginPath(); skCtx.moveTo(p.x, p.y); });
+      skCanvas.addEventListener('mousemove', e => { if (!skDraw) return; const p = skPos(e); skCtx.strokeStyle = skColor; skCtx.lineWidth = skSize; skCtx.lineCap = 'round'; skCtx.lineTo(p.x, p.y); skCtx.stroke(); });
+      window.addEventListener('mouseup', () => { skDraw = false; });
+      skCanvas.addEventListener('touchstart', e => { e.preventDefault(); saveSketchSnap(); skDraw = true; const p = skPos(e); skCtx.beginPath(); skCtx.moveTo(p.x, p.y); }, { passive: false });
+      skCanvas.addEventListener('touchmove', e => { e.preventDefault(); if (!skDraw) return; const p = skPos(e); skCtx.strokeStyle = skColor; skCtx.lineWidth = skSize; skCtx.lineCap = 'round'; skCtx.lineTo(p.x, p.y); skCtx.stroke(); }, { passive: false });
+      skCanvas.addEventListener('touchend', () => { skDraw = false; });
+
+      document.querySelectorAll('.ink-btn').forEach(b => b.addEventListener('click', () => { skColor = b.dataset.ink; skSize = 3; haptic(8); }));
+      document.getElementById('btn-sk-erase').addEventListener('click', () => { skColor = '#070d1b'; skSize = 18; });
+      document.getElementById('btn-sk-clear').addEventListener('click', () => { saveSketchSnap(); skCtx.clearRect(0, 0, skCanvas.width, skCanvas.height); });
+      document.getElementById('btn-sk-undo').addEventListener('click', () => {
+        const last = skHistory.pop(); if (!last) return;
+        const img = new Image(); img.onload = () => { skCtx.clearRect(0, 0, skCanvas.width, skCanvas.height); skCtx.drawImage(img, 0, 0); }; img.src = last;
+      });
+
+      let tutorTTS = true;
+      document.getElementById('btn-tts-toggle').addEventListener('click', e => {
+        tutorTTS = !tutorTTS;
+        e.target.textContent = tutorTTS ? '🔊 Voice ON' : '🔇 Voice OFF';
+        e.target.classList.toggle('active', tutorTTS);
+      });
+
+      async function sendTutor(msg, imgB64 = null) {
+        const feed = document.getElementById('tutor-feed');
+        feed.textContent += `\n\nYou: ${msg}`;
+        const reply = await askKairoGemini({ prompt: msg, imageBase64: imgB64 });
+        feed.textContent += `\nKairo: ${reply}`;
+        feed.scrollTop = feed.scrollHeight;
+        if (tutorTTS && state.autoSpeak) speak(reply);
+      }
+
+      document.getElementById('btn-send-sketch').addEventListener('click', () => {
+        haptic(15);
+        sendTutor('[Sent Finger Sketch]', skCanvas.toDataURL('image/png'));
+      });
+      document.getElementById('btn-tutor-send').addEventListener('click', () => {
+        const inp = document.getElementById('tutor-in');
+        const v = inp.value.trim(); if (!v) return;
+        inp.value = ''; sendTutor(v);
+      });
+      document.querySelectorAll('.t-chip').forEach(c => c.addEventListener('click', () => sendTutor(c.textContent)));
+
+      document.getElementById('btn-mic').addEventListener('click', () => {
+        haptic(15);
+        const btn = document.getElementById('btn-mic');
+        const wave = document.getElementById('mic-wave');
+        const st = document.getElementById('mic-status');
+        try {
+          const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+          if (!SR) throw new Error('Unsupported');
+          const rec = new SR();
+          rec.lang = 'en-US';
+          btn.classList.add('listening'); wave.classList.add('active'); st.textContent = 'Listening...';
+          rec.onresult = e => {
+            const txt = e.results[0][0].transcript;
+            sendTutor(txt);
+          };
+          rec.onend = () => { btn.classList.remove('listening'); wave.classList.remove('active'); st.textContent = 'Tap mic to speak'; };
+          rec.onerror = () => { btn.classList.remove('listening'); wave.classList.remove('active'); st.textContent = 'Tap mic to speak'; };
+          rec.start();
+        } catch (_) {
+          toast('Voice mic requires Chrome/Safari over HTTPS.');
+        }
+      });
+
+      // ================= TAB 3A: SWIPEABLE 3D FLASHCARDS =================
+      let fcIdx = 0, dragX = 0, startX = 0, isDrag = false;
+      const fcCard = document.getElementById('fc-card');
+
+      function renderFC() {
+        if (!state.flashcards.length) return;
+        fcIdx = ((fcIdx % state.flashcards.length) + state.flashcards.length) % state.flashcards.length;
+        const c = state.flashcards[fcIdx];
+        fcCard.classList.remove('flipped');
+        fcCard.style.transform = '';
+        document.getElementById('fc-q').textContent = c.q;
+        document.getElementById('fc-a').textContent = c.a;
+        document.getElementById('fc-count').textContent = `${fcIdx + 1} / ${state.flashcards.length}`;
+      }
+
+      fcCard.addEventListener('click', () => { if (Math.abs(dragX) < 8) { haptic(8); fcCard.classList.toggle('flipped'); } });
+      fcCard.addEventListener('touchstart', e => { startX = e.touches[0].clientX; dragX = 0; isDrag = true; fcCard.classList.add('dragging'); }, { passive: true });
+      fcCard.addEventListener('touchmove', e => {
+        if (!isDrag) return;
+        dragX = e.touches[0].clientX - startX;
+        fcCard.style.transform = `translateX(${dragX}px) rotate(${dragX * 0.05}deg)`;
+      }, { passive: true });
+      fcCard.addEventListener('touchend', () => {
+        isDrag = false; fcCard.classList.remove('dragging');
+        if (dragX > 70) { addXP(15); fcIdx++; renderFC(); }
+        else if (dragX < -70) {
+          const c = state.flashcards[fcIdx];
+          state.vault.unshift({ id: Date.now(), subject: state.subject, q: c.q, ans: c.a, mastered: false });
+          save(); renderVault(); toast('Sent to Mistake Vault'); fcIdx++; renderFC();
+        } else { fcCard.style.transform = ''; }
+        dragX = 0;
+      });
+
+      document.getElementById('btn-fc-again').addEventListener('click', () => {
+        haptic(12);
+        const c = state.flashcards[fcIdx];
+        state.vault.unshift({ id: Date.now(), subject: state.subject, q: c.q, ans: c.a, mastered: false });
+        save(); renderVault(); fcIdx++; renderFC(); toast('Sent to Mistake Vault');
+      });
+      document.getElementById('btn-fc-good').addEventListener('click', () => { haptic(10); addXP(10); fcIdx++; renderFC(); });
+      document.getElementById('btn-fc-easy').addEventListener('click', () => { haptic(12); addXP(15); fcIdx++; renderFC(); });
+
+      document.getElementById('btn-quick-card').addEventListener('click', () => {
+        openSheet('+ Quick Flashcard', `
+          <input id="qc-q" class="input" placeholder="Front (Question / Term)" />
+          <textarea id="qc-a" class="textarea" placeholder="Back (Answer / Definition)"></textarea>
+          <button id="qc-save" type="button" class="btn btn-gold">Save Card</button>
+        `);
+        document.getElementById('qc-save').addEventListener('click', () => {
+          const q = document.getElementById('qc-q').value.trim(), a = document.getElementById('qc-a').value.trim();
+          if (!q || !a) return toast('Fill in both sides.');
+          state.flashcards.unshift({ q, a }); fcIdx = 0; save(); renderFC(); syncHeaderAndMe(); closeSheet(); toast('Card added!');
+        });
+      });
+
+      document.getElementById('btn-lec-cards').addEventListener('click', () => {
+        openSheet('🎙️ Lecture → Flashcards', `
+          <textarea id="lc-in" class="textarea" placeholder="Paste lecture notes or tap Demo..."></textarea>
+          <div class="row">
+            <button id="lc-demo" type="button" class="btn btn-sec">Demo Lecture</button>
+            <button id="lc-go" type="button" class="btn btn-gold" style="flex:1;">Generate Cards</button>
+          </div>
+        `);
+        document.getElementById('lc-demo').addEventListener('click', () => {
+          document.getElementById('lc-in').value = 'Photosynthesis converts sunlight, water, and CO2 into glucose and oxygen inside plant chloroplasts.';
+        });
+        document.getElementById('lc-go').addEventListener('click', () => {
+          const txt = document.getElementById('lc-in').value.trim(); if (!txt) return toast('Paste notes first.');
+          state.flashcards.unshift({ q: `Key idea from ${state.subject} lecture?`, a: txt.slice(0, 120) });
+          fcIdx = 0; save(); renderFC(); syncHeaderAndMe(); closeSheet(); toast('Generated flashcard!');
+        });
+      });
+
+      // ================= TAB 3B: COMMUTE AUDIO PODCAST =================
+      const SPEEDS = [0.85, 1, 1.25, 1.5];
+      let spdIdx = 1, podIdx = 0, podOn = false;
+      let podLines = [
+        { host: 'Alex', text: 'Welcome to Kairo Commute Audio! Hands-free review while you ride or walk.' },
+        { host: 'Maya', text: 'Today’s focus: break big problems into small rules you can verify in 10 seconds.' },
+        { host: 'Alex', text: 'What is the fastest way to lock in formulas?' },
+        { host: 'Maya', text: 'Active recall! Test yourself before peeking—just like Kairo Honor Mode.' }
+      ];
+
+      function renderPod(active = -1) {
+        document.getElementById('pod-script').innerHTML = podLines.map((l, i) =>
+          `<div class="pod-line ${i === active ? 'active' : ''}"><strong>${l.host}:</strong> ${esc(l.text)}</div>`
+        ).join('');
+      }
+      function playPod(i) {
+        if (!podOn || i >= podLines.length) {
+          podOn = false; document.getElementById('pod-eq').classList.remove('active');
+          document.getElementById('btn-pod-play').textContent = '▶ Play'; renderPod(-1); return;
+        }
+        podIdx = i; renderPod(i);
+        document.getElementById('pod-eq').classList.add('active');
+        document.getElementById('btn-pod-play').textContent = '⏸ Pause';
+        try {
+          if ('speechSynthesis' in window) {
+            window.speechSynthesis.cancel();
+            const u = new SpeechSynthesisUtterance(podLines[i].text);
+            u.rate = SPEEDS[spdIdx];
+            u.onend = () => { if (podOn) playPod(i + 1); };
+            window.speechSynthesis.speak(u);
+          } else setTimeout(() => { if (podOn) playPod(i + 1); }, 2500);
+        } catch (_) {}
+      }
+      document.getElementById('btn-pod-play').addEventListener('click', () => {
+        haptic(10);
+        if (podOn) { podOn = false; try { window.speechSynthesis.cancel(); } catch (_) {} document.getElementById('pod-eq').classList.remove('active'); document.getElementById('btn-pod-play').textContent = '▶ Play'; }
+        else { podOn = true; playPod(podIdx >= podLines.length ? 0 : podIdx); }
+      });
+      document.getElementById('btn-pod-stop').addEventListener('click', () => { podOn = false; podIdx = 0; try { window.speechSynthesis.cancel(); } catch (_) {} document.getElementById('pod-eq').classList.remove('active'); document.getElementById('btn-pod-play').textContent = '▶ Play'; renderPod(-1); });
+      document.getElementById('btn-pod-prev').addEventListener('click', () => { podIdx = Math.max(0, podIdx - 1); if (podOn) playPod(podIdx); else renderPod(podIdx); });
+      document.getElementById('btn-pod-next').addEventListener('click', () => { podIdx = Math.min(podLines.length - 1, podIdx + 1); if (podOn) playPod(podIdx); else renderPod(podIdx); });
+      document.getElementById('btn-pod-spd').addEventListener('click', e => { spdIdx = (spdIdx + 1) % SPEEDS.length; e.target.textContent = SPEEDS[spdIdx] + 'x'; });
+      document.getElementById('btn-pod-demo').addEventListener('click', () => {
+        document.getElementById('pod-notes').value = 'Cellular respiration converts glucose and oxygen into ATP energy across Glycolysis, the Krebs Cycle, and the Electron Transport Chain.';
+      });
+      document.getElementById('btn-pod-gen').addEventListener('click', () => {
+        const n = document.getElementById('pod-notes').value.trim(); if (!n) return toast('Paste notes first.');
+        podLines = [
+          { host: 'Alex', text: `Kairo Commute Audio for ${state.subject}!` },
+          { host: 'Maya', text: `Here is the core concept: ${n.slice(0, 120)}.` },
+          { host: 'Alex', text: 'Remember the key steps and test yourself with Swipe Cards later!' }
+        ];
+        podIdx = 0; renderPod(-1); toast('Podcast generated!');
+      });
+
+      // ================= TAB 3C: MISTAKE SPRINT =================
+      function renderVault() {
+        const list = document.getElementById('vault-list');
+        if (!state.vault.length) { list.innerHTML = '<div class="muted">Zero mistakes! You are unstoppable.</div>'; return; }
+        list.innerHTML = state.vault.map((v, i) => `
+          <div class="between" style="padding:8px 10px;border-radius:10px;background:var(--bg);border:1px solid var(--border);opacity:${v.mastered ? '0.5' : '1'};">
+            <div style="min-width:0;">
+              <span class="badge">${esc(v.subject)}</span>
+              <div style="font-weight:700;font-size:12px;margin-top:3px;">${esc(v.q)}</div>
+              <div class="muted">Key: ${esc(v.ans)}</div>
+            </div>
+            <button type="button" data-vi="${i}" class="v-btn btn ${v.mastered ? 'btn-sec' : 'btn-em'}" style="padding:6px 10px;">${v.mastered ? '✓' : 'Clear'}</button>
+          </div>
+        `).join('');
+        list.querySelectorAll('.v-btn').forEach(b => b.addEventListener('click', () => {
+          const item = state.vault[+b.dataset.vi];
+          item.mastered = !item.mastered;
+          if (item.mastered) addXP(15);
+          save(); renderVault();
+        }));
+      }
+
+      document.getElementById('btn-start-sprint').addEventListener('click', () => {
+        const item = state.vault.find(v => !v.mastered);
+        const box = document.getElementById('sprint-box');
+        if (!item) { box.classList.add('hidden'); return toast('All mistakes mastered!'); }
+        box.classList.remove('hidden');
+        box.innerHTML = `
+          <div class="between"><strong>⚡ Rapid Fix-It Sprint</strong><span class="badge">${esc(item.subject)}</span></div>
+          <div style="font-weight:700;">${esc(item.q)}</div>
+          <input id="sp-in" class="input" placeholder="Type your corrected answer..." />
+          <button id="sp-go" type="button" class="btn btn-em">Verify &amp; Master (+25 XP)</button>
+        `;
+        document.getElementById('sp-go').addEventListener('click', () => {
+          item.mastered = true; save(); renderVault(); addXP(25); box.classList.add('hidden');
+        });
+      });
+
+      // ================= TAB 4A: POCKET MATH & GRAPHER =================
+      let graphScale = 10;
+      function safeEval(expr, xVal) {
+        let s = String(expr).replace(/\^/g, '**')
+          .replace(/\b(sin|cos|tan|sqrt|abs|log)\b/g, 'Math.$1')
+          .replace(/\bpi\b/gi, 'Math.PI');
+        if (!/^[0-9+\-*/().,\sMathPIsincoqtablgx]+$/.test(s)) throw new Error('Invalid');
+        const v = new Function('x', `"use strict"; return (${s});`)(xVal);
+        if (typeof v !== 'number' || !isFinite(v)) throw new Error('Undefined');
+        return v;
+      }
+
+      function evalCalc() {
+        const expr = document.getElementById('calc-in').value.trim();
+        try {
+          const v = Math.round(safeEval(expr, 0) * 1e5) / 1e5;
+          document.getElementById('calc-out').textContent = `Result (x=0): ${v}`;
+        } catch (_) {
+          document.getElementById('calc-out').textContent = 'Check expression syntax';
+        }
+        plotGraph();
+      }
+
+      document.querySelectorAll('#keypad .key').forEach(k => k.addEventListener('click', () => {
+        haptic(6);
+        const inp = document.getElementById('calc-in');
+        const val = k.dataset.k;
+        if (val === 'C') inp.value = '';
+        else if (val === '=') evalCalc();
+        else inp.value += val;
+      }));
+
+      function plotGraph() {
+        const c = document.getElementById('graph-canvas');
+        if (!c || c.offsetParent === null) return;
+        const w = c.parentElement.clientWidth || 320, h = 150;
+        c.width = w; c.height = h;
+        const ctx = c.getContext('2d');
+        ctx.fillStyle = '#070d1b'; ctx.fillRect(0, 0, w, h);
+        ctx.strokeStyle = '#1e2d4a'; ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(0, h / 2); ctx.lineTo(w, h / 2); ctx.moveTo(w / 2, 0); ctx.lineTo(w / 2, h); ctx.stroke();
+
+        const expr = document.getElementById('calc-in').value.trim();
+        ctx.strokeStyle = '#f3d06b'; ctx.lineWidth = 2.2; ctx.beginPath();
+        let on = false;
+        for (let px = 0; px <= w; px += 2) {
+          const x = ((px / w) * (graphScale * 2)) - graphScale;
+          try {
+            const y = safeEval(expr, x);
+            const py = (h / 2) - (y * (h / (graphScale * 1.4)));
+            if (py > -60 && py < h + 60) { if (!on) { ctx.moveTo(px, py); on = true; } else ctx.lineTo(px, py); }
+            else on = false;
+          } catch (_) { on = false; }
+        }
+        ctx.stroke();
+      }
+      document.getElementById('btn-g-plot').addEventListener('click', evalCalc);
+      document.getElementById('btn-gz-in').addEventListener('click', () => { graphScale = Math.max(2, graphScale - 2); plotGraph(); });
+      document.getElementById('btn-gz-out').addEventListener('click', () => { graphScale = Math.min(30, graphScale + 3); plotGraph(); });
+
+      // ================= TAB 4B: FOCUS RING (POMODORO) =================
+      let fTotal = 1500, fLeft = 1500, fInt = null;
+      function drawRing() {
+        const m = String(Math.floor(fLeft / 60)).padStart(2, '0');
+        const s = String(fLeft % 60).padStart(2, '0');
+        document.getElementById('ring-time').textContent = `${m}:${s}`;
+        const dash = 465 * (1 - (fLeft / fTotal));
+        document.getElementById('ring-prog').setAttribute('stroke-dashoffset', String(dash));
+      }
+      document.querySelectorAll('.f-preset').forEach(b => b.addEventListener('click', () => {
+        clearInterval(fInt); fInt = null;
+        document.querySelectorAll('.f-preset').forEach(x => x.classList.toggle('active', x === b));
+        fTotal = (+b.dataset.min) * 60; fLeft = fTotal;
+        document.getElementById('ring-lbl').textContent = b.textContent;
+        drawRing();
+      }));
+      document.getElementById('btn-f-start').addEventListener('click', () => {
+        if (fInt) return;
+        fInt = setInterval(() => {
+          fLeft--; drawRing();
+          if (fLeft <= 0) { clearInterval(fInt); fInt = null; haptic(180); addXP(30); toast('Focus session complete!'); }
+        }, 1000);
+      });
+      document.getElementById('btn-f-pause').addEventListener('click', () => { clearInterval(fInt); fInt = null; });
+      document.getElementById('btn-f-reset').addEventListener('click', () => { clearInterval(fInt); fInt = null; fLeft = fTotal; drawRing(); });
+
+      // ================= TAB 4C: QUICK ESSAY CHECK =================
+      document.getElementById('w-in').addEventListener('input', e => {
+        const t = e.target.value.trim();
+        const w = t ? t.split(/\s+/).length : 0;
+        document.getElementById('w-stats').textContent = `${w}w • ${Math.max(1, Math.ceil(w / 200))}m read`;
+      });
+      document.getElementById('btn-w-clear').addEventListener('click', () => { document.getElementById('w-in').value = ''; document.getElementById('w-out').classList.add('hidden'); });
+      document.getElementById('btn-w-check').addEventListener('click', async () => {
+        const txt = document.getElementById('w-in').value.trim(); if (!txt) return toast('Paste a paragraph first.');
+        const out = document.getElementById('w-out');
+        out.classList.remove('hidden'); out.textContent = 'Analyzing...';
+        out.textContent = await askKairoGemini({
+          prompt: `Give concise mobile rubric feedback (Clarity, Evidence, Next Step) for:\n${txt}`,
+          fallback: '📊 Kairo Rubric Check:\n• Clarity: Strong opening idea.\n• Evidence: Add one concrete detail or citation.\n• Next Step: Tighten your final sentence for impact.'
+        });
+      });
+
+      // ================= TAB 5: ME (CURRICULUM, PIN, RECEIPT, SETTINGS) =================
+      function renderMeMatrix() {
+        const gc = document.getElementById('me-grade-chips');
+        gc.innerHTML = Object.keys(MATRIX).map(k =>
+          `<button type="button" data-g="${k}" class="me-g pill ${k === state.grade ? 'active' : ''}">${MATRIX[k].short}</button>`
+        ).join('');
+        gc.querySelectorAll('.me-g').forEach(b => b.addEventListener('click', () => {
+          state.grade = b.dataset.g; state.subject = MATRIX[state.grade].subjects[0];
+          save(); syncHeaderAndMe(); toast(`Grade: ${MATRIX[state.grade].label}`);
+        }));
+
+        const list = state.accelerated ? [...new Set([...ALL_SUBJ, ...state.customSubjects])] : [...new Set([...MATRIX[state.grade].subjects, ...state.customSubjects])];
+        document.getElementById('btn-me-accel').textContent = state.accelerated ? '🚀 All: ON' : '🚀 All: OFF';
+        const sc = document.getElementById('me-subj-chips');
+        sc.innerHTML = list.map(s => `<button type="button" data-s="${esc(s)}" class="me-s pill ${s === state.subject ? 'active' : ''}">${esc(s)}</button>`).join('');
+        sc.querySelectorAll('.me-s').forEach(b => b.addEventListener('click', () => {
+          state.subject = b.dataset.s; save(); syncHeaderAndMe(); toast(`Subject: ${state.subject}`);
+        }));
+      }
+
+      document.getElementById('btn-me-accel').addEventListener('click', () => { state.accelerated = !state.accelerated; save(); syncHeaderAndMe(); });
+      document.getElementById('btn-me-add-subj').addEventListener('click', () => {
+        const inp = document.getElementById('me-custom-subj');
+        const v = inp.value.trim(); if (!v) return;
+        state.customSubjects.push(v); state.subject = v; inp.value = '';
+        save(); syncHeaderAndMe(); toast(`Added ${v}`);
+      });
+
+      document.getElementById('btn-pin-sheet').addEventListener('click', () => {
+        openSheet('🔒 Kairo Honor PIN Lock', `
+          <p class="muted">Lock Kairo Honor Mode so students must attempt work first. Current PIN: <strong>${esc(state.pinCode)}</strong></p>
+          <button id="sh-pin-tog" type="button" class="btn btn-em">${state.pinLocked ? 'Disable PIN Lock' : 'Enable PIN Lock'}</button>
+          <input id="sh-new-pin" class="input" placeholder="Set new 4-digit PIN..." maxlength="8" />
+          <button id="sh-save-pin" type="button" class="btn btn-gold">Update PIN</button>
+        `);
+        document.getElementById('sh-pin-tog').addEventListener('click', () => {
+          state.pinLocked = !state.pinLocked; if (state.pinLocked) state.honorMode = true;
+          save(); syncHeaderAndMe(); closeSheet(); toast(state.pinLocked ? '🔒 PIN Lock ON' : '🔓 PIN Lock OFF');
+        });
+        document.getElementById('sh-save-pin').addEventListener('click', () => {
+          const v = document.getElementById('sh-new-pin').value.trim();
+          if (v.length < 4) return toast('Enter at least 4 digits.');
+          state.pinCode = v; save(); closeSheet(); toast('PIN updated!');
+        });
+      });
+
+      function downloadTxt(name, content, type = 'text/plain') {
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(new Blob([content], { type }));
+        a.download = name; document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      }
+
+      document.getElementById('btn-pow-sheet').addEventListener('click', () => {
+        const rows = state.pow.slice(0, 10).map(p =>
+          `<div class="between" style="padding:6px 8px;background:var(--bg);border-radius:8px;font-size:11px;"><span><span class="badge">${esc(p.type)}</span> ${esc(p.detail)}</span><span class="muted">${esc(p.t)}</span></div>`
+        ).join('');
+        openSheet('📜 Proof-of-Work Receipt', `
+          <div class="stack" style="max-height:200px;overflow-y:auto;">${rows}</div>
+          <button id="sh-pow-exp" type="button" class="btn btn-gold">⬇ Export Receipt (.TXT)</button>
+        `);
+        document.getElementById('sh-pow-exp').addEventListener('click', () => {
+          const txt = 'KAIRO MOBILE — PROOF-OF-WORK RECEIPT\n\n' + state.pow.map(p => `[${p.t}] (${p.type}) ${p.detail}`).join('\n');
+          downloadTxt('kairo_receipt.txt', txt);
+        });
+      });
+
+      document.getElementById('chk-haptic').addEventListener('change', e => { state.haptics = e.target.checked; save(); });
+      document.getElementById('chk-autospeak').addEventListener('change', e => { state.autoSpeak = e.target.checked; save(); });
+      document.getElementById('chk-dyslexia').addEventListener('change', e => { state.dyslexia = e.target.checked; save(); syncHeaderAndMe(); });
+      document.getElementById('chk-kid').addEventListener('change', e => { state.kidMode = e.target.checked; save(); syncHeaderAndMe(); });
+
+      document.getElementById('btn-pwa-guide').addEventListener('click', () => {
+        openSheet('📲 Install Kairo on Your Phone', `
+          <div class="out-box"><strong>iPhone (Safari):</strong>
+1. Open your Vercel URL in Safari.
+2. Tap the Share button (square with arrow).
+3. Tap "Add to Home Screen" → Add.
+
+<strong>Android (Chrome):</strong>
+1. Open your Vercel URL in Chrome.
+2. Tap the 3-dot menu → "Install App".</div>
+        `);
+      });
+
+      document.getElementById('btn-export-data').addEventListener('click', () => {
+        downloadTxt('kairo_mobile_backup.json', JSON.stringify(state, null, 2), 'application/json');
+        toast('Exported backup!');
+      });
+
+      document.getElementById('btn-reset-data').addEventListener('click', () => {
+        openSheet('🗑️ Reset Local Data?', `
+          <p class="muted">Clear all flashcards, Mistake Vault items, XP, and settings?</p>
+          <button id="sh-rst-go" type="button" class="btn btn-danger">Yes, Reset Everything</button>
+        `);
+        document.getElementById('sh-rst-go').addEventListener('click', () => {
+          sDel(KEY);
+          state = JSON.parse(JSON.stringify(DEFAULT));
+          closeSheet(); init(); toast('Data reset.');
+        });
+      });
+
+      // ================= INITIALIZE =================
+      function init() {
+        syncHeaderAndMe();
+        renderFC();
+        renderPod(-1);
+        renderVault();
+        drawRing();
+      }
+      init();
+    });
+  </script>
+</body>
+</html>
